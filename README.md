@@ -1,107 +1,99 @@
-# BURMALDA ANALYZER v1.0
-### AI-Powered Cybersecurity Dashboard
-Real-time network threat monitoring with Claude AI analysis
+# # BURMALDA ANALYZER v1.5
+### AI-Powered Cybersecurity Dashboard & Log Analyzer
+Real-time network threat monitoring with Cyber-Glass UI & Anthropic Claude AI integration.
 
 ---
 
-## What it does
+## 🚀 What it does
 
-BURMALDA ANALYZER monitors your network traffic in real time using **Suricata IDS**, 
-detects suspicious activity, and uses **Claude AI** to analyze threats automatically.
+BURMALDA ANALYZER monitors your network traffic or server logs in real time using **Suricata IDS**, detects suspicious activity, and uses **Claude AI** to automatically analyze threats and provide mitigation strategies.
 
-When a suspicious IP is detected, you can click "Ask AI" and get an instant 
-verdict from Claude — right in the browser.
+The new **v1.5 Update** introduces a futuristic **Gemini-inspired Liquid Glass UI** with advanced log filtering, real-time charts, and full client-side API key management.
 
 ---
 
-## Architecture
+## 📐 Architecture
 
-[Network Traffic] → [Suricata IDS] → [Flask Backend] → [Dashboard]
-↓
-[Claude AI]
-↓
-[AI Verdict + Action]
-
-## Features
-
-| Feature | Description |
-|--------|-------------|
-| 🔴 Live monitoring | Real-time network events from Suricata |
-| 🤖 Claude AI analysis | Click "Ask AI" for instant threat verdict |
-| 📊 Top Attackers chart | Visual bar chart of suspicious IPs |
-| ⏸ Pause / Resume | Control monitoring on demand |
-| 📂 Import log file | Analyze any .log file |
-| ⬇ Download logs | Export session logs |
-| 💾 Auto log saving | Every event saved to logs/burmalda.log |
+[Network Traffic] → [Suricata IDS (eve.json)] ──┐
+                                               ├──> [Flask Backend (app.py)] ──> [Glass UI Dashboard]
+[Custom Log Files (.log)] ─────────────────────┘                                      │
+                                                                                      ▼
+                                             [Claude AI API] <── [Secure Client-Side API Key]
 
 ---
 
-## Quick Start
+## ✨ Features & What's New
 
-### Requirements
+| Feature | Description | Status |
+|--------|-------------|--------|
+| 🔮 **Liquid Glass UI** | Futuristic dark/light theme with CSS backdrop-blur and smooth transitions. | **New v1.5** |
+| 🔑 **Client-Side API Keys** | No more hardcoding! Enter your Anthropic API key directly via the secure Settings UI. | **New v1.5** |
+| 📊 **Advanced Analytics** | Dynamic GeoIP mock-ups, Attack Vector distributions, and Live Incident counters. | **New v1.5** |
+| 🔴 **Live Monitoring** | Real-time packet parsing from Suricata IDS (`eve.json`). | Enhanced |
+| 🤖 **Claude AI Diagnostics** | One-click "Ask AI" button for instant threat verdicts and iptables/ufw rule generation. | Enhanced |
+| 📂 **Log Importer & Export** | Drag-and-drop custom `.log` files or download session history in one click. | Stable |
+
+---
+
+## 🛠 Quick Start
+
+### 1. Requirements & Dependencies
 ```bash
-sudo apt install suricata -y
+# Install Suricata IDS
+sudo apt update && sudo apt install suricata -y
+
+# Install Python packages
 pip3 install flask anthropic --break-system-packages
-```
 
-### Setup
-```bash
-git clone https://github.com/YOUR_USERNAME/burmalda-analyzer
+2. Setup & Installation
+Bash
+
+git clone [https://github.com/YOUR_USERNAME/burmalda-analyzer](https://github.com/YOUR_USERNAME/burmalda-analyzer)
 cd burmalda-analyzer
-```
 
-Edit `app.py` and add your API key:
-```python
-ANTHROPIC_API_KEY = "sk-ant-..."
-```
+3. Configure Suricata (Optional for live network)
 
-Configure Suricata interface:
-```bash
+Ensure Suricata outputs to EVE JSON format and uses your active network interface:
+Bash
+
 sudo nano /etc/suricata/suricata.yaml
-# Change: - interface: eth0
-# To:     - interface: wlan0  (or your interface)
-```
+# Verify or change: - interface: eth0 (or wlan0)
 
-### Run
-```bash
-# Terminal 1 — start Suricata
+4. Run the Application
+Bash
+
+# Terminal 1: Start Suricata IDS
 sudo systemctl start suricata
 
-# Terminal 2 — start dashboard
+# Terminal 2: Run Flask Server
 python3 app.py
-```
 
-Open browser: `http://127.0.0.1:5000`
+Open your browser and navigate to: http://127.0.0.1:5000
 
----
+💡 Important: Go to the Settings gear icon in the dashboard, select Anthropic Claude, paste your API key, and save!
+🧰 Tech Stack
 
-## Tech Stack
+    Backend: Python 3 + Flask (REST API, log tailing)
 
-- **Python 3** + **Flask** — backend
-- **Suricata 8.0** — network IDS
-- **Claude AI** (Anthropic) — threat analysis
-- **HTML / CSS / JavaScript** — frontend
+    IDS Engine: Suricata 8.0 (EVE JSON event tracking)
 
----
+    AI Engine: Anthropic Claude API (Threat assessment & mitigation)
 
-## Project Series
+    Frontend: HTML5, Tailwind CSS (Glassmorphism), Vanilla JavaScript, Chart.js
 
-This project is documented on YouTube as a dev series:
+📺 Project Vlog Series
 
-- EP01 — Building the dashboard from scratch
-- EP02 — Connecting Claude AI
-- EP03 — Suricata integration (real network logs)
+Follow the development journey step-by-step on YouTube:
 
-📺 YouTube: https://www.youtube.com/@DigitalPaul-u1z
+    EP01 — Building the dashboard from scratch
 
----
+    EP02 — Connecting Claude AI & dynamic prompting
 
-## Built by
+    EP03 — Suricata integration (real network logs parsing)
 
-Pavel | Cybersecurity Student | Digital College Almaty, Kazakhstan
+📺 YouTube Channel: DigitalPaul
+👤 Built by
 
-# burmalda-web
-# burmalda-web
-# burmalda-web
-# burmalda-web
-# burmalda-web
+Pavel | Cybersecurity Student
+
+Digital College Almaty, Kazakhstan

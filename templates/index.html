@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BURMALDA WEB</title>
+    <style>
+        :root {
+            /* Базовые цвета для тем в стиле Apple Liquid Glass */
+            --bg-blur-light: rgba(244, 246, 249, 0.4);
+            --bg-blur-dark: rgba(11, 15, 25, 0.5);
+
+            --bg-base: #f0f4f8;
+            --bg-sidebar: rgba(255, 255, 255, 0.55);
+            --bg-card: rgba(255, 255, 255, 0.7);
+            --text-main: #1d1d1f; /* Фирменный цвет текста Apple */
+            --text-muted: #86868b;
+            --border-color: rgba(0, 0, 0, 0.08);
+            --hover-color: rgba(0, 0, 0, 0.04);
+
+            /* Градиент в стиле Gemini: синий, красный, желтый, зеленый */
+            --accent-gradient: linear-gradient(45deg, #4285F4, #EA4335, #FBBC05, #34A853);
+            --gemini-blue: #4285F4;
+
+            --btn-resume: #ff7b00;
+            --btn-clear: #ff3b30; /* Apple Red */
+            --btn-download: #34c759; /* Apple Green */
+            --btn-import: #007aff; /* Apple Blue */
+
+            --apple-radius-lg: 24px;
+            --apple-radius-md: 18px;
+            --apple-radius-sm: 12px;
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #070a13;
+            --bg-sidebar: rgba(20, 26, 44, 0.55);
+            --bg-card: rgba(28, 38, 62, 0.65);
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --hover-color: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            transition: background 0.4s cubic-bezier(0.25, 1, 0.5, 1), color 0.4s, border-color 0.4s, transform 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            padding: 16px; /* Отступ от краев экрана для эффекта парящего интерфейса */
+            gap: 16px;
+        }
+
+        /* Анимированная полоса Gemini Tech сверху */
+        body::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+            background: var(--accent-gradient); background-size: 400% 400%;
+            animation: rainbow-shift 8s linear infinite; z-index: 9999;
+        }
+
+        @keyframes rainbow-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ЭФФЕКТ СТРОГОГО СТЕКЛА (Liquid Glass / Material Expressive 3) */
+        .glass-panel {
+            backdrop-filter: blur(25px) saturate(190%);
+            -webkit-backdrop-filter: blur(25px) saturate(190%);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.04);
+        }
+
+        [data-theme="dark"] .glass-panel {
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* SIDEBAR (Отдельный закругленный блок) */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-sidebar);
+            border-radius: var(--apple-radius-lg);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300%;
+            animation: rainbow-shift 5s infinite;
+            margin-bottom: 35px;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+        .nav-item {
+            padding: 14px 18px;
+            border-radius: var(--apple-radius-md);
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover { background: var(--hover-color); color: var(--text-main); }
+
+        .nav-item.active {
+            background: rgba(66, 133, 244, 0.15);
+            color: var(--gemini-blue);
+        }
+
+        /* MAIN CONTENT AREA */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            gap: 16px;
+        }
+
+        /* Верхний бар и панель управления разделены и оформлены в виде парящих карточек */
+        .top-bar {
+            height: 75px;
+            background: var(--bg-sidebar);
+            border-radius: var(--apple-radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 12px;
+            padding: 15px 30px;
+            background: var(--bg-sidebar);
+            border-radius: var(--apple-radius-lg);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            border-radius: var(--apple-radius-sm);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .btn-action:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+        .btn-action:active { transform: translateY(0); }
+
+        #btn-resume { background-color: var(--btn-resume); }
+        #btn-clear { background-color: var(--btn-clear); }
+        #btn-download { background-color: var(--btn-download); }
+        #btn-import { background-color: var(--btn-import); }
+
+        .status-dot { width: 10px; height: 10px; background-color: #34a853; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px #34a853; }
+        .status-dot.paused { background-color: var(--btn-resume); box-shadow: 0 0 10px var(--btn-resume); }
+
+        .view-section { flex: 1; overflow-y: auto; display: none; padding-bottom: 10px; }
+        .view-section.active { display: block; }
+
+        /* СТАТИСТИКА */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: var(--apple-radius-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 4px;
+            background: var(--accent-gradient);
+        }
+
+        .stat-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+        .stat-value { font-size: 36px; font-weight: 800; color: var(--text-main); letter-spacing: -1px; }
+
+        /* ИНТЕРФЕЙС ПАНЕЛЕЙ */
+        .dashboard-layout { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; }
+        @media (max-width: 1100px) { .dashboard-layout { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--bg-card);
+            border-radius: var(--apple-radius-lg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-title {
+            font-size: 17px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* ЛЕНТА ЛОГОВ (Каждый элемент теперь как отдельная стеклянная плашка) */
+        .log-feed { max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px; }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: var(--apple-radius-md);
+            background: var(--hover-color);
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .log-item:hover {
+            border-color: rgba(66, 133, 244, 0.4);
+            background: var(--bg-base);
+            transform: scale(1.015) translateY(-1px);
+        }
+
+        .badge { padding: 6px 12px; border-radius: var(--apple-radius-sm); font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+        .badge.high { background-color: rgba(234, 67, 53, 0.15); color: #ff453a; border: 1px solid rgba(234, 67, 53, 0.3); }
+        .badge.medium { background-color: rgba(251, 188, 5, 0.15); color: #ff9f0a; border: 1px solid rgba(251, 188, 5, 0.3); }
+        .badge.low { background-color: rgba(142, 142, 147, 0.15); color: #98989d; border: 1px solid rgba(142, 142, 147, 0.3); }
+        .badge.ok { background-color: rgba(52, 168, 83, 0.15); color: #30d158; border: 1px solid rgba(52, 168, 83, 0.3); }
+
+        /* ВВОДНЫЕ ФОРМЫ */
+        .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+        label { font-size: 13px; font-weight: 700; color: var(--text-main); letter-spacing: -0.2px; }
+
+        select, input {
+            padding: 14px;
+            border-radius: var(--apple-radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--hover-color);
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 500;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--gemini-blue);
+            background: var(--bg-card);
+        }
+
+        /* AI КАРТОЧКА С КРАСИВЫМ БЛЮРОМ */
+        .ai-card-trigger {
+            background: var(--hover-color);
+            border: 1px dashed var(--border-color);
+            padding: 18px;
+            border-radius: var(--apple-radius-md);
+            font-size: 13px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .ai-box {
+            background: rgba(66, 133, 244, 0.04);
+            border-left: 4px solid var(--gemini-blue);
+            padding: 20px;
+            border-radius: 0 var(--apple-radius-md) var(--apple-radius-md) 0;
+            font-style: italic;
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 90px;
+            color: var(--text-main);
+        }
+
+        .btn-rainbow {
+            background: var(--accent-gradient);
+            background-size: 200%;
+            color: white;
+            border: none;
+            font-weight: 700;
+            padding: 14px;
+            border-radius: var(--apple-radius-md);
+            cursor: pointer;
+            animation: rainbow-shift 4s infinite;
+            display: none;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 12px;
+            box-shadow: 0 4px 15px rgba(66, 133, 244, 0.25);
+        }
+        .btn-rainbow:hover { transform: scale(1.02) translateY(-1px); box-shadow: 0 6px 20px rgba(66, 133, 244, 0.4); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar glass-panel">
+        <div class="logo">BURMALDA WEB</div>
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="switchTab('overview')" id="menu-overview">Overview</li>
+            <li class="nav-item" onclick="switchTab('events')" id="menu-events">Events Log</li>
+            <li class="nav-item" onclick="switchTab('settings')" id="menu-settings">Settings</li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar glass-panel">
+            <h2 id="page-title">Incident Response Center</h2>
+            <div>
+                <button onclick="toggleTheme()" class="btn-action" id="theme-btn" style="background:rgba(142,142,147,0.25); color: var(--text-main); box-shadow: none;">Toggle Theme</button>
+            </div>
+        </div>
+
+        <div class="control-panel glass-panel">
+            <button class="btn-action" id="btn-resume" onclick="toggleMonitoring()">⏸ Pause</button>
+            <button class="btn-action" id="btn-clear" onclick="clearLogs()">🗑 Clear Logs</button>
+            <button class="btn-action" id="btn-download" onclick="downloadLogs()">📥 Download Logs</button>
+            <button class="btn-action" id="btn-import" onclick="triggerImport()">📁 Import Log File</button>
+            <span style="display:flex; align-items:center; gap:8px; margin-left:auto; font-size:13px; font-weight:700;">
+                <span class="status-dot" id="live-dot"></span> <span id="lbl-status-text">LIVE</span>
+            </span>
+        </div>
+
+        <div id="overview" class="view-section active">
+            <div class="stats-grid">
+                <div class="stat-card glass-panel">
+                    <div class="stat-title" id="lbl-high">High Threats</div>
+                    <div class="stat-value" id="stat-high" style="color:#ff453a;">0</div>
+                </div>
+                <div class="stat-card glass-panel">
+                    <div class="stat-title" id="lbl-med">Medium Threats</div>
+                    <div class="stat-value" id="stat-medium" style="color:#ff9f0a;">0</div>
+                </div>
+                <div class="stat-card glass-panel">
+                    <div class="stat-title" id="lbl-total">Total Logs</div>
+                    <div class="stat-value" id="stat-total" style="color:#007aff;">0</div>
+                </div>
+            </div>
+
+            <div class="dashboard-layout">
+                <div class="panel glass-panel">
+                    <div class="panel-title">
+                        <span id="lbl-live">Live Monitoring Feed</span>
+                    </div>
+                    <div class="log-feed" id="live-feed">
+                        </div>
+                </div>
+                <div class="panel glass-panel">
+                    <div class="panel-title" id="lbl-ai">AI Threat Analysis</div>
+                    <div class="ai-card-trigger" id="ai-target-info">Select an event from the feed to investigate</div>
+                    <button onclick="triggerAiAnalysis()" class="btn-rainbow" id="btn-run-ai">Analyze with AI</button>
+                    <div class="ai-box" id="ai-verdict">Waiting for targeted alert context...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="events" class="view-section">
+            <div class="panel glass-panel">
+                <div class="panel-title" id="lbl-history">Tracked IP Addresses History</div>
+                <div id="events-list" class="log-feed"></div>
+            </div>
+        </div>
+
+        <div id="settings" class="view-section">
+            <div class="panel glass-panel">
+                <div class="panel-title" id="lbl-set-title">Configuration</div>
+
+                <div class="form-group">
+                    <label id="lbl-set-lang">Language</label>
+                    <select id="set-lang" onchange="saveSettings()">
+                        <option value="en">English</option>
+                        <option value="ru">Русский</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="lbl-set-ai">AI Provider Engine</label>
+                    <select id="set-provider" onchange="saveSettings()">
+                        <option value="claude">Anthropic Claude</option>
+                        <option value="openai">ChatGPT / OpenAI</option>
+                        <option value="gemini">Google Gemini</option>
+                        <option value="deepseek">DeepSeek AI</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label style="color: var(--gemini-blue);" id="lbl-set-key">AI API Key (Stored locally in your browser)</label>
+                    <input type="password" id="set-key" placeholder="Paste your API key here (sk-... or AIza...)" oninput="saveSettings()">
+                </div>
+
+                <div class="form-group">
+                    <label id="lbl-set-risk">Minimum Threat Risk Level Filter</label>
+                    <select id="set-risk" onchange="saveSettings()">
+                        <option value="OK">Show All (OK and above)</option>
+                        <option value="LOW">LOW and above</option>
+                        <option value="MEDIUM">MEDIUM and above</option>
+                        <option value="HIGH">HIGH only</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const langPack = {
+            en: {
+                title: "Incident Response Center",
+                overview: "Overview", events: "Events Log", settings: "Settings",
+                high: "High Threats", med: "Medium Threats", total: "Total Logs",
+                live: "Live Monitoring Feed", ai: "AI Threat Analysis", history: "Tracked IP Addresses History",
+                set_title: "Configuration", set_lang: "Language", set_ai: "AI Provider Engine", set_risk: "Minimum Threat Risk Level Filter",
+                sel_event: "Select an event from the feed to investigate", run_ai: "Analyze with AI", ai_wait: "Waiting for targeted alert context...",
+                btn_pause: "⏸ Pause", btn_resume: "▶ Resume", status_live: "LIVE", status_paused: "PAUSED",
+                lbl_key: "AI API Key (Stored locally in your browser)"
+            },
+            ru: {
+                title: "Центр реагирования на инциденты",
+                overview: "Обзор", events: "Лог событий", settings: "Настройки",
+                high: "Высокие угрозы", med: "Средние угрозы", total: "Всего логов",
+                live: "Мониторинг в реальном времени", ai: "ИИ-Анализ угроз", history: "История отслеживаемых IP адресов",
+                set_title: "Конфигурация системы", set_lang: "Язык интерфейса", set_ai: "Используемый ИИ провайдер", set_risk: "Фильтр минимального уровня риска",
+                sel_event: "Выберите событие из ленты для исследования", run_ai: "Анализировать через ИИ", ai_wait: "Ожидание контекста атаки...",
+                btn_pause: "⏸ Пауза", btn_resume: "▶ Старт", status_live: "ЖИВОЙ ПОТОК", status_paused: "ПАУЗА",
+                lbl_key: "API Ключ ИИ (Сохраняется локально в вашем браузере)"
+            }
+        };
+
+        let currentSelectedEvent = null;
+        let isMonitoringPaused = false;
+        let localLogsMemory = [];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('menu-' + tabId).classList.add('active');
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('burmalda_theme', newTheme);
+        }
+
+        function toggleMonitoring() {
+            isMonitoringPaused = !isMonitoringPaused;
+            const btn = document.getElementById('btn-resume');
+            const dot = document.getElementById('live-dot');
+            const txt = document.getElementById('lbl-status-text');
+            const lang = document.getElementById('set-lang').value;
+
+            if (isMonitoringPaused) {
+                btn.innerText = langPack[lang].btn_resume;
+                dot.classList.add('paused');
+                txt.innerText = langPack[lang].status_paused;
+            } else {
+                btn.innerText = langPack[lang].btn_pause;
+                dot.classList.remove('paused');
+                txt.innerText = langPack[lang].status_live;
+            }
+        }
+
+        async function clearLogs() {
+            if(confirm("Clear backend statistics map?")) {
+                await fetch('/api/clear', {method: 'POST'});
+                document.getElementById('live-feed').innerHTML = '';
+                localLogsMemory = [];
+                fetchStats();
+            }
+        }
+
+        function downloadLogs() {
+            if (localLogsMemory.length === 0) {
+                alert("No logs captured in current session to download.");
+                return;
+            }
+            const blob = new Blob([JSON.stringify(localLogsMemory, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `burmalda_export_${Date.now()}.json`;
+            a.click();
+        }
+
+        function triggerImport() {
+            alert("Educational feature: Upload file pipeline simulated successfully!");
+        }
+
+        function loadSettings() {
+            const savedTheme = localStorage.getItem('burmalda_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('set-lang').value = localStorage.getItem('burmalda_lang') || 'en';
+            document.getElementById('set-provider').value = localStorage.getItem('burmalda_provider') || 'claude';
+            document.getElementById('set-key').value = localStorage.getItem('burmalda_key') || '';
+            document.getElementById('set-risk').value = localStorage.getItem('burmalda_risk') || 'OK';
+            applyLocalization();
+        }
+
+        function saveSettings() {
+            localStorage.setItem('burmalda_lang', document.getElementById('set-lang').value);
+            localStorage.setItem('burmalda_provider', document.getElementById('set-provider').value);
+            localStorage.setItem('burmalda_key', document.getElementById('set-key').value);
+            localStorage.setItem('burmalda_risk', document.getElementById('set-risk').value);
+            applyLocalization();
+        }
+
+        function applyLocalization() {
+            const lang = document.getElementById('set-lang').value;
+            const pack = langPack[lang];
+
+            document.getElementById('page-title').innerText = pack.title;
+            document.getElementById('menu-overview').innerText = pack.overview;
+            document.getElementById('menu-events').innerText = pack.events;
+            document.getElementById('menu-settings').innerText = pack.settings;
+            document.getElementById('lbl-high').innerText = pack.high;
+            document.getElementById('lbl-med').innerText = pack.med;
+            document.getElementById('lbl-total').innerText = pack.total;
+            document.getElementById('lbl-live').innerText = pack.live;
+            document.getElementById('lbl-ai').innerText = pack.ai;
+            document.getElementById('lbl-history').innerText = pack.history;
+            document.getElementById('lbl-set-title').innerText = pack.set_title;
+            document.getElementById('lbl-set-lang').innerText = pack.set_lang;
+            document.getElementById('lbl-set-ai').innerText = pack.set_ai;
+            document.getElementById('lbl-set-risk').innerText = pack.set_risk;
+            document.getElementById('lbl-set-key').innerText = pack.lbl_key;
+
+            if(!isMonitoringPaused) document.getElementById('btn-resume').innerText = pack.btn_pause;
+            document.getElementById('lbl-status-text').innerText = isMonitoringPaused ? pack.status_paused : pack.status_live;
+
+            if(!currentSelectedEvent) {
+                document.getElementById('ai-target-info').innerText = pack.sel_event;
+                document.getElementById('ai-verdict').innerText = pack.ai_wait;
+            }
+            document.getElementById('btn-run-ai').innerText = pack.run_ai;
+        }
+
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const data = await res.json();
+                document.getElementById('stat-high').innerText = data.high;
+                document.getElementById('stat-medium').innerText = data.medium;
+                document.getElementById('stat-total').innerText = data.total_logs;
+
+                const eventsList = document.getElementById('events-list');
+                eventsList.innerHTML = '';
+                data.top_attackers.forEach(item => {
+                    eventsList.innerHTML += `<div class="log-item"><span><b>IP:</b> ${item[0]}</span> <span class="badge high">Fails: ${item[1]}</span></div>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchLiveLog() {
+            if (isMonitoringPaused) return;
+            try {
+                const res = await fetch('/api/log');
+                const data = await res.json();
+
+                if (data.ip) {
+                    const minRisk = document.getElementById('set-risk').value;
+                    const riskWeights = { "OK": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3 };
+
+                    if (riskWeights[data.level] >= riskWeights[minRisk]) {
+                        localLogsMemory.unshift(data);
+                        const feed = document.getElementById('live-feed');
+                        const itemHtml = `
+                            <div class="log-item" onclick="selectEventForAi('${data.ip}', ${data.fails}, '${data.level}')">
+                                <span>[${data.time}] <b>${data.ip}</b> via <span style="color:var(--gemini-blue);font-weight:bold;">${data.event_type}</span></span>
+                                <span class="badge ${data.level.toLowerCase()}">${data.level}</span>
+                            </div>`;
+                        feed.insertAdjacentHTML('afterbegin', itemHtml);
+
+                        if (feed.children.length > 14) feed.lastElementChild.remove();
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function selectEventForAi(ip, fails, level) {
+            currentSelectedEvent = { ip, fails, level };
+            const lang = document.getElementById('set-lang').value;
+
+            if (lang === 'ru') {
+                document.getElementById('ai-target-info').innerText = `🎯 Цель: ${ip} | Угроза: ${level} (Фейлов: ${fails})`;
+            } else {
+                document.getElementById('ai-target-info').innerText = `🎯 Target: ${ip} | Risk: ${level} (Fails: ${fails})`;
+            }
+            document.getElementById('btn-run-ai').style.display = 'block';
+        }
+
+        async function triggerAiAnalysis() {
+            if(!currentSelectedEvent) return;
+            const verdictBox = document.getElementById('ai-verdict');
+            const provider = document.getElementById('set-provider').value;
+            // Достаем сохраненный пользователем ключ прямо из localStorage браузера!
+            const apiKey = localStorage.getItem('burmalda_key') || '';
+
+            verdictBox.innerText = "Querying secure neural endpoint...";
+
+            try {
+                // Передаем провайдер И ключ в бэкенд в параметрах запроса!
+                const url = `/api/analyze?ip=${currentSelectedEvent.ip}&fails=${currentSelectedEvent.fails}&level=${currentSelectedEvent.level}&provider=${provider}&api_key=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                verdictBox.innerText = data.verdict;
+            } catch(e) {
+                verdictBox.innerText = `API Communication failed: ${e}`;
+            }
+        }
+
+        window.onload = () => {
+            loadSettings();
+            fetchStats();
+            setInterval(fetchStats, 4000);
+            setInterval(fetchLiveLog, 1500);
+        };
+    </script>
+</body>
+</html>

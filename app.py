@@ -1,0 +1,151 @@
+import os
+import json
+import datetime
+from flask import Flask, render_template, jsonify, request
+
+os.makedirs("logs", exist_ok=True)
+LOG_FILE = "logs/burmalda.log"
+SURICATA_LOG = "/var/log/suricata/eve.json"
+
+app = Flask(__name__)
+ip_fail_counts = {}
+suricata_position = 0
+
+def get_threat_level(fails):
+    if fails >= 12: return "HIGH"
+    elif fails >= 7: return "MEDIUM"
+    elif fails >= 3: return "LOW"
+    return "OK"
+
+def save_log(entry):
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
+        f.write(f"{entry['time']} | {entry['ip']} | {entry['status']} | {entry['level']} | fails:{entry['fails']}\n")
+
+def read_suricata():
+    global suricata_position
+    try:
+        with open(SURICATA_LOG, "r", encoding="utf-8") as f:
+            f.seek(0, 2)
+            file_size = f.tell()
+            if suricata_position == 0:
+                suricata_position = max(0, file_size - 5000)
+            f.seek(suricata_position)
+            lines = f.readlines()
+            suricata_position = f.tell()
+
+            for line in reversed(lines):
+                try:
+                    event = json.loads(line.strip())
+                    event_type = event.get("event_type", "")
+                    src_ip = event.get("src_ip", "")
+
+                    if not src_ip or src_ip.startswith("192.168") or src_ip == "127.0.0.1":
+                        continue
+
+                    if event_type == "alert":
+                        ip_fail_counts[src_ip] = ip_fail_counts.get(src_ip, 0) + 3
+                        status = "FAIL"
+                    elif event_type in ["dns", "tls", "http", "quic"]:
+                        ip_fail_counts[src_ip] = ip_fail_counts.get(src_ip, 0) + 1
+                        status = "FAIL"
+                    else:
+                        continue
+
+                    level = get_threat_level(ip_fail_counts.get(src_ip, 0))
+                    result = {
+                        "time": datetime.datetime.now().strftime("%H:%M:%S"),
+                        "ip": src_ip,
+                        "status": status,
+                        "fails": ip_fail_counts.get(src_ip, 0),
+                        "level": level,
+                        "event_type": event_type
+                    }
+                    save_log(result)
+                    return result
+                except json.JSONDecodeError:
+                    continue
+    except Exception:
+        pass
+    return None
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+@app.route("/api/log")
+def api_log():
+    event = read_suricata()
+    return jsonify(event if event else {})
+
+@app.route("/api/stats")
+def api_stats():
+    total_fails = sum(ip_fail_counts.values())
+    high = sum(1 for f in ip_fail_counts.values() if f >= 12)
+    medium = sum(1 for f in ip_fail_counts.values() if 7 <= f < 12)
+    return jsonify({
+        "high": high,
+        "medium": medium,
+        "total_logs": total_logs,
+        "ips_tracked": len(ip_fail_counts),
+        "top_attackers": sorted(ip_fail_counts.items(), key=lambda x: -x[1])[:5]
+    })
+
+@app.route("/api/clear", methods=["POST"])
+def api_clear():
+    global ip_fail_counts
+    ip_fail_counts.clear()
+    return jsonify({"status": "cleared"})
+
+@app.route("/api/analyze")
+def api_analyze():
+    ip = request.args.get("ip", "unknown")
+    fails = request.args.get("fails", 0)
+    level = request.args.get("level", "LOW")
+    provider = request.args.get("provider", "claude").lower()
+    user_key = request.args.get("api_key", "").strip() # Ключ летит прямо с сайта!
+
+    system_prompt = "You are a cybersecurity analyst. Be brief — 2 lines max. Give verdict and one action."
+    user_prompt = f"IP {ip} made {fails} suspicious network events. Threat level: {level}. Analyze."
+
+    # Если ключ не передан, отдаем красивую Демо-заглушку
+    if not user_key or "твой" in user_key or "your_" in user_key:
+        return jsonify({"verdict": f"[Demo Mode] {provider.upper()} считает IP {ip} опасным. Рекомендация: Заблокировать."})
+
+    try:
+        if provider == "claude":
+            import anthropic
+            client = anthropic.Anthropic(api_key=user_key)
+            response = client.messages.create(
+                model="claude-3-5-haiku-latest", max_tokens=150, system=system_prompt,
+                messages=[{"role": "user", "content": user_prompt}]
+            )
+            return jsonify({"verdict": response.content[0].text})
+
+        elif provider == "openai":
+            import openai
+            client = openai.OpenAI(api_key=user_key)
+            response = client.chat.completions.create(
+                model="gpt-4o-mini", max_tokens=150,
+                messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}]
+            )
+            return jsonify({"verdict": response.choices[0].message.content})
+
+        elif provider == "gemini":
+            from google import genai
+            client = genai.Client(api_key=user_key)
+            response = client.models.generate_content(model='gemini-2.5-flash', contents=f"{system_prompt}\n\n{user_prompt}")
+            return jsonify({"verdict": response.text})
+
+        elif provider == "deepseek":
+            import openai
+            client = openai.OpenAI(api_key=user_key, base_url="https://api.deepseek.com/v1")
+            response = client.chat.completions.create(
+                model="deepseek-chat", max_tokens=150,
+                messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}]
+            )
+            return jsonify({"verdict": response.choices[0].message.content})
+    except Exception as e:
+        return jsonify({"verdict": f"Ошибка {provider.upper()}: {str(e)}"})
+
+if __name__ == "__main__":
+    app.run(debug=False, host="127.0.0.1", port=5000)
