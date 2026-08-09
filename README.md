@@ -1,99 +1,78 @@
-# # BURMALDA ANALYZER v1.5
-### AI-Powered Cybersecurity Dashboard & Log Analyzer
-Real-time network threat monitoring with Cyber-Glass UI & Anthropic Claude AI integration.
+# 🛡️ BURMALDA ANALYZER v1.5.1
+### AI-Powered Cybersecurity Dashboard & Real-Time Log Analyzer
+
+Real-time network threat monitoring powered by **Suricata IDS** with a futuristic **Cyber-Glass UI** and **Multi-AI Intelligence**.
+
+---
+
+## 📸 Screenshots
+
+| Light Theme (Liquid Glass) | Dark Cyber Theme |
+| :---: | :---: |
+| ![Light UI](screenshots/light.png) | ![Dark UI](screenshots/dark.png) |
+
 
 ---
 
 ## 🚀 What it does
 
-BURMALDA ANALYZER monitors your network traffic or server logs in real time using **Suricata IDS**, detects suspicious activity, and uses **Claude AI** to automatically analyze threats and provide mitigation strategies.
+**BURMALDA ANALYZER** — это веб-интерфейс центров мониторинга (SOC) нового поколения. Он перехватывает сетевой трафик и алерты от **Suricata IDS** в реальном времени, подсчитывает уровни угроз и использует нейросети для моментальной выдачи вердикта и рекомендаций по блокировке опасных IP.
 
-The new **v1.5 Update** introduces a futuristic **Gemini-inspired Liquid Glass UI** with advanced log filtering, real-time charts, and full client-side API key management.
+Обновление **v1.5** приносит полностью переработанный **Liquid Glass UI**, динамический интерактивный фон, поддержку нескольких ИИ-провайдеров и гибкое управление настройками на стороне клиента.
 
 ---
 
 ## 📐 Architecture
 
-[Network Traffic] → [Suricata IDS (eve.json)] ──┐
-                                               ├──> [Flask Backend (app.py)] ──> [Glass UI Dashboard]
-[Custom Log Files (.log)] ─────────────────────┘                                      │
-                                                                                      ▼
-                                             [Claude AI API] <── [Secure Client-Side API Key]
+```text
+[ Network Traffic ] ➔ [ Suricata IDS (eve.json) ] ──┐
+                                                    ├──> [ Flask Backend (app.py) ] ──> [ Glass UI Dashboard ]
+[ Custom Log Files (.log) ] ────────────────────────┘                                          │
+                                                                                               ▼
+                                                       [ Gemini / Claude / OpenAI / DeepSeek ] <── [ Multi-AI API Key ]
+✨ Features & What's NewFeatureDescriptionStatus🔮 Liquid Glass UIФутуристичный дизайн с backdrop-blur, анимированной сеткой частиц и переключением Светлой / Тёмной темы.New v1.5🤖 Multi-AI IntelligenceПоддержка Gemini 2.5 Flash, Claude 3.5, GPT-4o-mini и DeepSeek для анализа атак.New v1.5🔑 Client-Side API KeysВвод API-ключей напрямую через интерфейс настроек без хардкода в бэкенде + Demo Mode.New v1.5🔴 Live Stream MonitoringПрямое чтение и парсинг алертов Suricata (eve.json) без потери производительности.Enhanced📊 Threat Level ScoringАвтоматический рассчёт риска (OK / LOW / MEDIUM / HIGH) по активности скомпрометированных IP.Enhanced📂 Log Importer & ExportИмпорт кастомных файлов логов и экспорт отчётов сессии в один клик.Stable
 
----
+🛠 Quick Start
+1. Requirements & Dependencies
+Bash
 
-## ✨ Features & What's New
-
-| Feature | Description | Status |
-|--------|-------------|--------|
-| 🔮 **Liquid Glass UI** | Futuristic dark/light theme with CSS backdrop-blur and smooth transitions. | **New v1.5** |
-| 🔑 **Client-Side API Keys** | No more hardcoding! Enter your Anthropic API key directly via the secure Settings UI. | **New v1.5** |
-| 📊 **Advanced Analytics** | Dynamic GeoIP mock-ups, Attack Vector distributions, and Live Incident counters. | **New v1.5** |
-| 🔴 **Live Monitoring** | Real-time packet parsing from Suricata IDS (`eve.json`). | Enhanced |
-| 🤖 **Claude AI Diagnostics** | One-click "Ask AI" button for instant threat verdicts and iptables/ufw rule generation. | Enhanced |
-| 📂 **Log Importer & Export** | Drag-and-drop custom `.log` files or download session history in one click. | Stable |
-
----
-
-## 🛠 Quick Start
-
-### 1. Requirements & Dependencies
-```bash
-# Install Suricata IDS
+# Установка Suricata IDS (Linux / Kali Linux)
 sudo apt update && sudo apt install suricata -y
 
-# Install Python packages
-pip3 install flask anthropic --break-system-packages
+# Установка зависимостей Python
+pip3 install flask google-genai anthropic openai
 
 2. Setup & Installation
 Bash
 
-git clone [https://github.com/YOUR_USERNAME/burmalda-analyzer](https://github.com/YOUR_USERNAME/burmalda-analyzer)
+git clone [https://github.com/YOUR_USERNAME/burmalda-analyzer.git](https://github.com/YOUR_USERNAME/burmalda-analyzer.git)
 cd burmalda-analyzer
 
-3. Configure Suricata (Optional for live network)
-
-Ensure Suricata outputs to EVE JSON format and uses your active network interface:
+3. Run the Application
 Bash
 
-sudo nano /etc/suricata/suricata.yaml
-# Verify or change: - interface: eth0 (or wlan0)
-
-4. Run the Application
-Bash
-
-# Terminal 1: Start Suricata IDS
+# Терминал 1: Убедись, что Suricata запущена
 sudo systemctl start suricata
 
-# Terminal 2: Run Flask Server
-python3 app.py
+# Терминал 2: Запусти Flask сервер (с правами root для чтения /var/log/suricata/eve.json)
+sudo python3 app.py
 
-Open your browser and navigate to: http://127.0.0.1:5000
+Открой браузер и перейди по адресу: http://127.0.0.1:5000
 
-💡 Important: Go to the Settings gear icon in the dashboard, select Anthropic Claude, paste your API key, and save!
+    💡 Совет: Открой иконку настроек (⚙️ Settings) на дашборде, выбери нужного ИИ-провайдера и вставь свой API-ключ!
+
 🧰 Tech Stack
 
-    Backend: Python 3 + Flask (REST API, log tailing)
+    Backend: Python 3, Flask (REST API, real-time log parsing)
 
-    IDS Engine: Suricata 8.0 (EVE JSON event tracking)
+    IDS Engine: Suricata IDS (EVE JSON event tracking)
 
-    AI Engine: Anthropic Claude API (Threat assessment & mitigation)
+    AI Engine: Google Gemini, Anthropic Claude, OpenAI, DeepSeek
 
-    Frontend: HTML5, Tailwind CSS (Glassmorphism), Vanilla JavaScript, Chart.js
+    Frontend: HTML5, Tailwind CSS (Glassmorphism), Vanilla JavaScript, Canvas API
 
-📺 Project Vlog Series
+👤 Author
 
-Follow the development journey step-by-step on YouTube:
+Pavel Gnezdilov | Cybersecurity Student
 
-    EP01 — Building the dashboard from scratch
-
-    EP02 — Connecting Claude AI & dynamic prompting
-
-    EP03 — Suricata integration (real network logs parsing)
-
-📺 YouTube Channel: DigitalPaul
-👤 Built by
-
-Pavel | Cybersecurity Student
-
-Digital College Almaty, Kazakhstan
+Digital College — Almaty, Kazakhstan
